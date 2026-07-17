@@ -1,0 +1,13 @@
+import numpy as np
+from evaluate_model import calculate_metrics, choose_threshold
+
+
+def test_cost_threshold_and_metrics():
+    y = np.array([0,0,0,1,1])
+    p = np.array([0.01,0.1,0.6,0.55,0.9])
+    threshold, table = choose_threshold(y, p)
+    metrics, matrix = calculate_metrics(y, p, threshold)
+    assert 0 <= threshold <= 1
+    assert len(table) > 0
+    assert matrix.shape == (2, 2)
+    assert 0 <= metrics['pr_auc'] <= 1

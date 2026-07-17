@@ -1,0 +1,132 @@
+"""Streamlit portfolio application for credit-card fraud detection."""
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+import joblib
+import pandas as pd
+import streamlit as st
+from xgboost import XGBClassifier
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+from evaluate_model import choose_threshold
+from feature_engineering import MODEL_FEATURES, TARGET, engineer_features
+from generate_demo_data import generate_demo
+from preprocess import preprocess_dataframe
+from train_model import train_models
+
+st.set_page_config(page_title="Credit Card Fraud Intelligence", page_icon="💳", layout="wide")
+
+
+@st.cache_resource
+def load_artifacts():
+    """Load committed artifacts or train deterministic fallbacks on first launch."""
+    baseline_path = ROOT / "models/baseline_logistic_regression.joblib"
+    advanced_path = ROOT / "models/advanced_xgboost.json"
+    threshold_path = ROOT / "models/threshold_config.json"
+    if baseline_path.exists() and advanced_path.exists() and threshold_path.exists():
+        advanced = XGBClassifier(); advanced.load_model(advanced_path)
+        return {
+            "baseline": joblib.load(baseline_path),
+            "advanced": advanced,
+            "thresholds": json.loads(threshold_path.read_text()),
+            "scope": "Committed demo artifacts",
+        }
+
+    raw = generate_demo(n_rows=8000, fraud_rate=0.015, seed=42)
+    clean, _ = preprocess_dataframe(raw)
+    featured = engineer_features(clean)
+    baseline, advanced, _, validation, _, _ = train_models(featured)
+    thresholds = {}
+    for label, model in [("Logistic Regression", baseline), ("XGBoost", advanced)]:
+        probabilities = model.predict_proba(validation[MODEL_FEATURES])[:, 1]
+        thresholds[label] = choose_threshold(validation[TARGET], probabilities)[0]
+    return {"baseline": baseline, "advanced": advanced, "thresholds": thresholds, "scope": "Cached deterministic fallback"}
+
+
+@st.cache_data
+def load_json(path: Path):
+    return json.loads(path.read_text()) if path.exists() else {}
+
+
+ARTIFACTS = load_artifacts()
+METRICS = load_json(ROOT / "reports/benchmark_metrics.json")
+page = st.sidebar.radio("Navigate", ["Home", "Project Overview", "Prediction Interface", "Model Performance", "Visualizations", "Business Insights", "About"])
+st.sidebar.warning("Portfolio demonstration only. The bundled model uses enriched synthetic data and is not a production fraud engine.")
+st.sidebar.caption(ARTIFACTS["scope"])
+
+if page == "Home":
+    st.title("Credit Card Fraud Detection & Decision Intelligence")
+    cols = st.columns(4)
+    cols[0].metric("Official transactions", "284,807")
+    cols[1].metric("Fraud cases", "492")
+    cols[2].metric("Fraud prevalence", "0.173%")
+    cols[3].metric("Source features", "30")
+    st.markdown("A production-style classification project focused on **rare-event detection, threshold economics, and responsible deployment**.")
+    st.info("Download the official Kaggle CSV and run `python run_pipeline.py --input data/raw/creditcard.csv` before quoting final model performance.")
+
+elif page == "Project Overview":
+    st.header("Project Overview")
+    st.markdown("""
+    **Business question:** Which transactions should be approved, monitored, or escalated for review while minimizing fraud losses and customer friction?
+
+    **Modeling strategy:** class-weighted Logistic Regression baseline versus cost-sensitive XGBoost, evaluated on a chronological holdout with PR-AUC as the primary metric.
+    """)
+
+elif page == "Prediction Interface":
+    st.header("Single-Transaction Risk Score")
+    model_label = st.selectbox("Model", ["XGBoost", "Logistic Regression"])
+    model_key = "advanced" if model_label == "XGBoost" else "baseline"
+    with st.form("transaction"):
+        amount = st.number_input("Amount", min_value=0.0, value=100.0)
+        time_value = st.number_input("Seconds since first transaction", min_value=0.0, value=60000.0)
+        st.caption("The original V1–V28 features are anonymized PCA components. Adjust the most influential demo features below; all others default to zero.")
+        columns = st.columns(3)
+        values = {}
+        for idx, feature in enumerate(["V4", "V10", "V11", "V12", "V14", "V17"]):
+            values[feature] = columns[idx % 3].number_input(feature, value=0.0, step=0.1)
+        submitted = st.form_submit_button("Score transaction", use_container_width=True)
+    if submitted:
+        record = {"Time": time_value, "Amount": amount, **{f"V{i}": 0.0 for i in range(1, 29)}, **values, "Class": 0}
+        featured = engineer_features(pd.DataFrame([record]))
+        probability = float(ARTIFACTS[model_key].predict_proba(featured[MODEL_FEATURES])[:, 1][0])
+        threshold = float(ARTIFACTS["thresholds"][model_label])
+        st.metric("Fraud probability", f"{probability:.2%}")
+        st.metric("Operating threshold", f"{threshold:.2%}")
+        if probability >= threshold:
+            st.error("Decision: Review / decline")
+        else:
+            st.success("Decision: Approve / monitor")
+
+elif page == "Model Performance":
+    st.header("Model Performance")
+    if METRICS:
+        st.dataframe(pd.DataFrame(METRICS["models"]).set_index("model"), use_container_width=True)
+        st.markdown(f"**Recommended demo model:** {METRICS['recommended_model']}")
+        st.caption(METRICS["benchmark_scope"])
+    st.image(str(ROOT / "visuals/model_comparison.svg"), use_container_width=True)
+    st.image(str(ROOT / "visuals/precision_recall_curve.svg"), use_container_width=True)
+
+elif page == "Visualizations":
+    st.header("Exploratory & Evaluation Visualizations")
+    for name in ["class_distribution.svg", "amount_distribution.svg", "time_distribution.svg", "correlation_heatmap.svg", "roc_curve.svg", "feature_importance.svg", "threshold_tradeoff.svg"]:
+        path = ROOT / "visuals" / name
+        if path.exists():
+            st.image(str(path), caption=name.replace("_", " ").replace(".svg", "").title(), use_container_width=True)
+
+elif page == "Business Insights":
+    st.header("Business Insights")
+    st.markdown("""
+    1. Use PR-AUC and fraud recall—not accuracy—as primary performance indicators.
+    2. Set thresholds from investigation capacity and fraud-loss economics.
+    3. Route uncertain cases to step-up authentication or analyst review rather than automatic decline.
+    4. Monitor precision, recall, approval rate, and feature drift by time window.
+    5. Retrain using delayed confirmed outcomes and maintain a human override process.
+    """)
+
+else:
+    st.header("About")
+    st.markdown("Built by **Rachel Oyeyemi** as a recruiter-ready Data Analytics & AI portfolio project. It demonstrates rare-event modeling, temporal validation, cost-sensitive decisioning, testing, Streamlit deployment, and executive communication.")

@@ -1,0 +1,74 @@
+"""Generate the 10-slide executive PowerPoint from repository assets."""
+from pathlib import Path
+import json
+from pptx import Presentation
+from pptx.dml.color import RGBColor
+from pptx.enum.text import PP_ALIGN
+from pptx.util import Inches, Pt
+
+ROOT = Path(__file__).resolve().parents[1]
+METRICS = json.loads((ROOT / "reports/benchmark_metrics.json").read_text())
+NAVY = RGBColor(17, 31, 58)
+DARK = RGBColor(35, 41, 50)
+MUTED = RGBColor(91, 103, 120)
+
+
+def ensure_png(name: str) -> Path:
+    """Return a PNG asset, converting the committed SVG when necessary."""
+    path = ROOT / "visuals" / name
+    if not path.exists():
+        svg = path.with_suffix(".svg")
+        if svg.exists():
+            from cairosvg import svg2png
+            svg2png(url=str(svg), write_to=str(path))
+    return path
+
+
+def title(slide, heading: str, subtitle: str = "") -> None:
+    box = slide.shapes.add_textbox(Inches(.7), Inches(.42), Inches(12), Inches(.72))
+    p = box.text_frame.paragraphs[0]; p.text = heading; p.font.size = Pt(27); p.font.bold = True; p.font.color.rgb = NAVY
+    if subtitle:
+        box = slide.shapes.add_textbox(Inches(.72), Inches(1.08), Inches(11.8), Inches(.4))
+        p = box.text_frame.paragraphs[0]; p.text = subtitle; p.font.size = Pt(11); p.font.color.rgb = MUTED
+
+
+def bullets(slide, items, x=.8, y=1.55, w=6.0, h=4.9, size=18) -> None:
+    box = slide.shapes.add_textbox(Inches(x), Inches(y), Inches(w), Inches(h)); tf = box.text_frame; tf.clear()
+    for index, item in enumerate(items):
+        p = tf.paragraphs[0] if index == 0 else tf.add_paragraph(); p.text = item; p.font.size = Pt(size); p.font.color.rgb = DARK; p.space_after = Pt(10)
+
+
+def image(slide, filename, x, y, w, h=None) -> None:
+    path = ensure_png(filename)
+    if path.exists(): slide.shapes.add_picture(str(path), Inches(x), Inches(y), width=Inches(w), height=Inches(h) if h else None)
+
+
+def main() -> None:
+    prs = Presentation(); prs.slide_width = Inches(13.333); prs.slide_height = Inches(7.5); blank = prs.slide_layouts[6]
+    slide = prs.slides.add_slide(blank); slide.background.fill.solid(); slide.background.fill.fore_color.rgb = NAVY
+    box = slide.shapes.add_textbox(Inches(.8), Inches(1.2), Inches(11.7), Inches(1.2)); p = box.text_frame.paragraphs[0]; p.text = "Credit Card Fraud Detection"; p.font.size = Pt(38); p.font.bold = True; p.font.color.rgb = RGBColor(255,255,255)
+    box = slide.shapes.add_textbox(Inches(.82), Inches(2.55), Inches(10.8), Inches(1)); p = box.text_frame.paragraphs[0]; p.text = "Rare-event machine learning, threshold economics, and responsible deployment"; p.font.size = Pt(22); p.font.color.rgb = RGBColor(210,222,241)
+
+    specs = [
+        ("2. Business Problem", "Balance fraud loss, customer friction, and investigation capacity", ["Missed fraud creates financial loss.", "False alerts block legitimate customers and consume analyst time.", "A model score must become an operating policy and threshold."], "class_distribution.png"),
+        ("3. Dataset", "ULB/Kaggle public transaction data", ["284,807 transactions and 31 columns", "492 fraud cases (0.173%)", "V1–V28 are anonymized PCA components", "No published missing values; duplicates require removal"], "amount_distribution.png"),
+        ("4. Exploratory Analysis", "Rare-event structure drives modeling decisions", ["Accuracy is misleading", "Amount is right-skewed", "Outliers may be signal", "Short time coverage limits drift conclusions"], "correlation_heatmap.png"),
+        ("5. Modeling", "Chronological validation and cost-sensitive learning", ["Class-weighted Logistic Regression baseline", "Regularized XGBoost advanced model", "70/15/15 chronological split", "Validation-only threshold selection"], "feature_importance.png"),
+        ("6. Results", "Bundled enriched-demo benchmark", [f"Recommended demo model: {METRICS['recommended_model']}", "Primary metric: PR-AUC", "Rerun on official data before quoting results"], "model_comparison.png"),
+        ("7. Key Insights", "Ranking quality and operating policy are separate", ["Lower thresholds capture more fraud and create more alerts.", "Higher thresholds improve precision but miss more fraud.", "Costs and review capacity determine the final threshold."], "threshold_tradeoff.png"),
+        ("8. Recommendations", "Use risk bands and controlled interventions", ["Low risk: approve and monitor", "Medium risk: step-up authentication or review", "High risk: hold or decline according to policy", "Measure fraud captured per 1,000 alerts"], None),
+        ("9. Future Work", "Move from public benchmark to real decision intelligence", ["Probability calibration", "Account, merchant, device, velocity, and graph features", "Delayed-label and concept-drift monitoring", "Real-time feature serving and governance"], None),
+    ]
+    for heading, sub, items, chart in specs:
+        slide = prs.slides.add_slide(blank); title(slide, heading, sub)
+        if chart: bullets(slide, items, .8, 1.55, 5.6, 4.9, 17); image(slide, chart, 6.7, 1.55, 5.8, 4.8)
+        else: bullets(slide, items, 1.0, 1.65, 11.2, 4.8, 21)
+
+    slide = prs.slides.add_slide(blank); slide.background.fill.solid(); slide.background.fill.fore_color.rgb = NAVY
+    box = slide.shapes.add_textbox(Inches(.8), Inches(1.2), Inches(11.7), Inches(.9)); p = box.text_frame.paragraphs[0]; p.text = "10. Conclusion"; p.font.size = Pt(34); p.font.bold = True; p.font.color.rgb = RGBColor(255,255,255)
+    box = slide.shapes.add_textbox(Inches(1), Inches(2.5), Inches(11.2), Inches(2.3)); p = box.text_frame.paragraphs[0]; p.text = "Responsible fraud detection combines strong ranking, cost-aware thresholds, operational workflows, continuous monitoring, and human oversight."; p.font.size = Pt(27); p.font.color.rgb = RGBColor(220,230,245); p.alignment = PP_ALIGN.CENTER
+    out = Path(__file__).with_name("Credit_Card_Fraud_Detection_Executive_Presentation.pptx"); prs.save(out); print(f"Saved {out}")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="520" viewBox="0 0 900 520">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="45" y="42" font-family="Arial" font-size="24" font-weight="700" fill="#11203a">Demo Transaction Timing by Class</text>
+<text x="45" y="68" font-family="Arial" font-size="13" fill="#5b6778">Elapsed time is useful for chronological validation but is not a real timestamp</text>
+<line x1="90" y1="430" x2="850" y2="430" stroke="#7d8795"/>
+<line x1="90" y1="430" x2="90" y2="95" stroke="#7d8795"/>
+<text x="470.0" y="490" text-anchor="middle" font-family="Arial" font-size="14" fill="#354052">Elapsed hours</text>
+<text transform="translate(25 262.5) rotate(-90)" text-anchor="middle" font-family="Arial" font-size="14" fill="#354052">Relative transaction density</text>
+<polyline points="90.0,350.0 121.7,369.7 153.3,372.5 185.0,366.5 216.7,360.3 248.3,354.9 280.0,344.1 311.7,322.3 343.3,292.4 375.0,267.3 406.7,263.1 438.3,286.6 470.0,330.0 501.7,373.4 533.3,396.9 565.0,392.7 596.7,367.6 628.3,337.7 660.0,315.9 691.7,305.1 723.3,299.7 755.0,293.5 786.7,287.5 818.3,290.3 850.0,310.0" fill="none" stroke="#2667a7" stroke-width="4"/>
+<polyline points="90.0,419.5 121.7,437.4 153.3,422.9 185.0,382.3 216.7,330.9 248.3,286.7 280.0,264.5 311.7,270.6 343.3,301.2 375.0,344.5 406.7,385.0 438.3,409.5 470.0,411.3 501.7,391.5 533.3,358.6 565.0,324.3 596.7,299.6 628.3,291.2 660.0,299.8 691.7,320.8 723.3,346.5 755.0,369.1 786.7,382.7 818.3,384.8 850.0,376.6" fill="none" stroke="#e67e22" stroke-width="4"/>
+<text x="680" y="115" font-family="Arial" font-size="14" fill="#2667a7">Legitimate</text>
+<text x="680" y="140" font-family="Arial" font-size="14" fill="#e67e22">Fraud</text>
+</svg>

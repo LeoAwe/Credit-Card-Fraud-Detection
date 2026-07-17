@@ -1,0 +1,65 @@
+{
+  "benchmark_scope": "Deterministic enriched demo data with 1% fraud prevalence. Rerun on the official Kaggle CSV before quoting production performance.",
+  "official_dataset_profile": {
+    "rows": 284807,
+    "columns": 31,
+    "fraud_cases": 492,
+    "fraud_rate": 0.001727485630620034,
+    "missing_values": 0,
+    "exact_duplicates": 1081
+  },
+  "primary_metric": "PR-AUC",
+  "models": [
+    {
+      "threshold": 0.8587793729135861,
+      "accuracy": 0.9722222222222222,
+      "precision": 0.08602150537634409,
+      "recall": 0.16666666666666666,
+      "f1": 0.11347517730496454,
+      "roc_auc": 0.7792799116501947,
+      "pr_auc": 0.05167749380991986,
+      "balanced_accuracy": 0.5737870619946092,
+      "matthews_correlation": 0.1065602942054559,
+      "specificity": 0.9809074573225517,
+      "false_positive_rate": 0.019092542677448338,
+      "true_negatives": 4367,
+      "false_positives": 85,
+      "false_negatives": 40,
+      "true_positives": 8,
+      "model": "Logistic Regression"
+    },
+    {
+      "threshold": 0.3911111111111111,
+      "accuracy": 0.9837777777777778,
+      "precision": 0.2641509433962264,
+      "recall": 0.2916666666666667,
+      "f1": 0.27722772277227725,
+      "roc_auc": 0.8640217879604672,
+      "pr_auc": 0.23562647131823386,
+      "balanced_accuracy": 0.6414532794249775,
+      "matthews_correlation": 0.26938270723652663,
+      "specificity": 0.9912398921832885,
+      "false_positive_rate": 0.00876010781671159,
+      "true_negatives": 4413,
+      "false_positives": 39,
+      "false_negatives": 34,
+      "true_positives": 14,
+      "model": "XGBoost"
+    }
+  ],
+  "recommended_model": "XGBoost",
+  "cost_assumptions": {
+    "false_negative": 25,
+    "false_positive": 1
+  },
+  "demo_quality": {
+    "input_rows": 30000,
+    "output_rows": 30000,
+    "rows_removed": 0,
+    "missing_cells_before": 0,
+    "exact_duplicates_before": 0,
+    "fraud_rows_after": 300,
+    "fraud_rate_after": 0.01,
+    "columns": 31
+  }
+}

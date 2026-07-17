@@ -1,0 +1,12 @@
+from generate_demo_data import generate_demo
+from preprocess import preprocess_dataframe
+from feature_engineering import MODEL_FEATURES, engineer_features, temporal_split
+
+
+def test_features_and_temporal_split():
+    clean, _ = preprocess_dataframe(generate_demo(1000, 0.03))
+    featured = engineer_features(clean)
+    assert set(MODEL_FEATURES).issubset(featured.columns)
+    train, validation, test = temporal_split(featured)
+    assert len(train) + len(validation) + len(test) == len(featured)
+    assert train.Time.max() <= validation.Time.min() <= test.Time.min()

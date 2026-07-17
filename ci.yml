@@ -1,0 +1,50 @@
+# Project Charter — Credit Card Fraud Detection
+
+## Business Problem
+Payment organizations must detect fraudulent transactions quickly without overwhelming investigators or incorrectly declining legitimate customers. The cost of a missed fraud case is materially different from the cost of a false alert, and fraud patterns change over time.
+
+## Objectives
+1. Build a reproducible pipeline for the public ULB/Kaggle fraud dataset.
+2. Establish a transparent Logistic Regression baseline.
+3. Compare a cost-sensitive XGBoost model on a chronological holdout.
+4. Select operating thresholds using explicit false-negative and false-positive costs.
+5. Translate technical results into review, step-up authentication, and monitoring recommendations.
+
+## Stakeholders
+- Fraud operations and investigation teams
+- Risk and compliance leadership
+- Product and payments engineering
+- Customer experience teams
+- Data science and MLOps teams
+- Internal audit and model-risk governance
+
+## Success Metrics
+- Primary: Precision–Recall AUC
+- Fraud recall and precision at the selected threshold
+- False positives per 10,000 legitimate transactions
+- F1 score and Matthews correlation coefficient
+- ROC-AUC as a secondary ranking metric
+- Operational review volume and estimated decision cost
+
+## Expected Business Impact
+A well-calibrated model can reduce preventable fraud loss, prioritize analyst workload, support step-up authentication, and reduce unnecessary customer friction. This portfolio implementation is educational and requires institution-specific data, policy, validation, and governance before deployment.
+
+## Technical Architecture
+Raw CSV → schema validation → deduplication → temporal/amount features → chronological train/validation/test split → Logistic Regression and XGBoost → cost-aware threshold selection → model artifacts and reports → Streamlit decision interface.
+
+## End-to-End Workflow
+1. Authenticate to Kaggle and download `creditcard.csv`.
+2. Validate schema and data quality.
+3. Remove exact duplicates and invalid records.
+4. Engineer non-leaking time and amount features.
+5. Train models on the earliest 70% of transactions.
+6. Select thresholds on the next 15% using weighted error cost.
+7. Report final metrics on the latest 15% only.
+8. Package artifacts, dashboards, documentation, and monitoring recommendations.
+
+## Constraints and Risks
+- Only two days of transactions are represented.
+- V1–V28 are PCA-anonymized and limit business interpretability.
+- Fraud prevalence is extremely low.
+- Labels and detection patterns may drift.
+- Public data cannot represent a bank's live transaction ecosystem.

@@ -1,0 +1,37 @@
+# Resume, LinkedIn, and Interview Materials
+
+## Resume Bullets
+- Built an end-to-end credit-card fraud detection pipeline with schema validation, duplicate controls, temporal feature engineering, chronological validation, and deployable Streamlit scoring.
+- Compared class-weighted Logistic Regression with cost-sensitive XGBoost using PR-AUC, recall, precision, F1, ROC-AUC, MCC, and confusion-matrix analysis on an imbalanced holdout.
+- Designed validation-based threshold optimization that converts model scores into operational review decisions using explicit false-negative and false-positive cost assumptions.
+
+## LinkedIn Project Description
+I built a production-style Credit Card Fraud Detection portfolio project using the public ULB/Kaggle transaction dataset. The project goes beyond accuracy by focusing on rare-event metrics, chronological validation, cost-sensitive thresholding, false-positive workload, and responsible deployment. It includes a reproducible data pipeline, Logistic Regression and XGBoost models, automated tests, a Streamlit application, executive documentation, and a 10-slide presentation. The repository clearly separates bundled demo artifacts from metrics that must be regenerated on the official dataset.
+
+## Interview Talking Points
+- Why random splitting can overstate performance when fraud patterns change over time
+- Why PR-AUC is more informative than accuracy for rare fraud events
+- How class weighting differs from oversampling and why the test set stays untouched
+- Why a probability model and an operational threshold are separate design decisions
+- How false positives affect customers, analysts, and approval rates
+- How to monitor delayed labels and concept drift
+
+## Common Questions and Sample Answers
+
+### Why did you choose Logistic Regression as the baseline?
+It is transparent, fast, and produces probabilities that make threshold trade-offs easy to explain. Class weighting gives it a fair chance on the rare positive class without altering the evaluation distribution.
+
+### Why XGBoost as the advanced model?
+Fraud patterns are often nonlinear and interaction-heavy. XGBoost captures those relationships while supporting class weighting, regularization, and efficient training.
+
+### Why not optimize accuracy?
+A classifier that predicts every transaction as legitimate would exceed 99.8% accuracy but capture no fraud. I prioritize PR-AUC, recall, precision, and false-positive workload.
+
+### Did you use SMOTE?
+The production pipeline does not alter validation or test data. The baseline and advanced model use class weighting. SMOTE can be tested inside training-only cross-validation, but it is not automatically beneficial for anonymized PCA features and can create unrealistic minority samples.
+
+### How did you avoid leakage?
+I removed exact duplicates before splitting, engineered features without using the target, sorted by transaction time, selected thresholds on validation data only, and reported performance on a final chronological test partition.
+
+### How would you deploy this?
+I would expose calibrated risk scores through a low-latency service, combine them with policy rules and transaction context, route medium-risk cases to step-up authentication or review, and monitor precision, recall, approval rate, alert volume, and drift.

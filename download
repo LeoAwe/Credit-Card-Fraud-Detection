@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="520" viewBox="0 0 900 520">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="45" y="42" font-family="Arial" font-size="24" font-weight="700" fill="#11203a">Demo Model Comparison</text>
+<text x="45" y="68" font-family="Arial" font-size="13" fill="#5b6778">XGBoost improves minority-class ranking and alert quality</text>
+<text x="183" y="465" text-anchor="middle" font-family="Arial" font-size="13" fill="#354052">PR-AUC</text>
+<rect x="145" y="414.49675185702404" width="34" height="15.503248142975957" fill="#2667a7"/>
+<rect x="187" y="359.31205860452985" width="34" height="70.68794139547016" fill="#e67e22"/>
+<text x="318" y="465" text-anchor="middle" font-family="Arial" font-size="13" fill="#354052">Precision</text>
+<rect x="280" y="404.19354838709677" width="34" height="25.806451612903228" fill="#2667a7"/>
+<rect x="322" y="350.7547169811321" width="34" height="79.24528301886792" fill="#e67e22"/>
+<text x="453" y="465" text-anchor="middle" font-family="Arial" font-size="13" fill="#354052">Recall</text>
+<rect x="415" y="380.0" width="34" height="50.0" fill="#2667a7"/>
+<rect x="457" y="342.5" width="34" height="87.5" fill="#e67e22"/>
+<text x="588" y="465" text-anchor="middle" font-family="Arial" font-size="13" fill="#354052">F1</text>
+<rect x="550" y="395.95744680851067" width="34" height="34.04255319148936" fill="#2667a7"/>
+<rect x="592" y="346.83168316831683" width="34" height="83.16831683168317" fill="#e67e22"/>
+<text x="723" y="465" text-anchor="middle" font-family="Arial" font-size="13" fill="#354052">ROC-AUC</text>
+<rect x="685" y="196.2160265049416" width="34" height="233.7839734950584" fill="#2667a7"/>
+<rect x="727" y="170.7934636118598" width="34" height="259.2065363881402" fill="#e67e22"/>
+<text x="640" y="112" font-family="Arial" font-size="14" fill="#2667a7">Logistic Regression</text>
+<text x="640" y="137" font-family="Arial" font-size="14" fill="#e67e22">XGBoost</text>
+<line x1="90" y1="430" x2="850" y2="430" stroke="#7d8795"/>
+<line x1="90" y1="430" x2="90" y2="95" stroke="#7d8795"/>
+<text transform="translate(25 262.5) rotate(-90)" text-anchor="middle" font-family="Arial" font-size="14" fill="#354052">Score</text>
+</svg>

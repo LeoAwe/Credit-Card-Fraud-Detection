@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.ipynb_checkpoints/
+*.py[cod]
+.env
+kaggle.json
+data/raw/*.csv
+data/processed/*.csv
+!data/sample_data/*.csv
+logs/
+.DS_Store

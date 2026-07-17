@@ -1,0 +1,12 @@
+import pandas as pd
+from generate_demo_data import generate_demo
+from preprocess import preprocess_dataframe
+
+
+def test_preprocessing_removes_duplicates_and_preserves_binary_target():
+    frame = generate_demo(500, 0.04)
+    frame = pd.concat([frame, frame.iloc[[0]]], ignore_index=True)
+    clean, report = preprocess_dataframe(frame)
+    assert report["exact_duplicates_before"] == 1
+    assert clean.duplicated().sum() == 0
+    assert set(clean["Class"].unique()) <= {0, 1}
